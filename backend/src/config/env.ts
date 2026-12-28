@@ -62,5 +62,18 @@ export const hasTurn = Boolean(env.TURN_URL && env.TURN_SHARED_SECRET);
 export const hasRedis = Boolean(env.REDIS_URL);
 
 export const allowedOrigins = env.CLIENT_URL.split(',')
-  .map((o) => o.trim())
+  .map((o) => o.trim().replace(/\/+$/, ''))
   .filter(Boolean);
+
+function originPatternMatches(origin: string, pattern: string): boolean {
+  if (pattern === origin) return true;
+  if (!pattern.includes('*')) return false;
+  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[a-zA-Z0-9-]+');
+  return new RegExp(`^${escaped}$`).test(origin);
+}
+
+export function isOriginAllowed(origin?: string): boolean {
+  if (!origin) return true;
+  const normalized = origin.trim().replace(/\/+$/, '');
+  return allowedOrigins.some((pattern) => originPatternMatches(normalized, pattern));
+}

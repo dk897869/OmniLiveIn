@@ -2,7 +2,7 @@ import type { Server as HttpServer } from 'http';
 import { Server } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
 import type { Redis } from 'ioredis';
-import { allowedOrigins } from '../config/env.js';
+import { isOriginAllowed } from '../config/env.js';
 import { logger } from '../config/logger.js';
 import { User } from '../models/User.js';
 import { verifyAccessToken } from '../utils/jwt.js';
@@ -18,7 +18,13 @@ export function createSocketServer(
 ): Server {
   const io = new Server(httpServer, {
     cors: {
-      origin: allowedOrigins,
+      origin: (origin, cb) => {
+        if (isOriginAllowed(origin)) {
+          cb(null, true);
+          return;
+        }
+        cb(new Error('CORS origin not allowed'));
+      },
       credentials: true,
     },
     pingTimeout: 20000,

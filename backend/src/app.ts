@@ -6,12 +6,13 @@ import cookieParser from 'cookie-parser';
 import { pinoHttp } from 'pino-http';
 import swaggerUi from 'swagger-ui-express';
 import path from 'path';
-import { allowedOrigins, env, isTest } from './config/env.js';
+import { env, isOriginAllowed, isTest } from './config/env.js';
 import { logger } from './config/logger.js';
 import { openApiSpec } from './config/openapi.js';
 import { globalLimiter } from './middlewares/rateLimiter.js';
 import { sanitizeRequest } from './middlewares/sanitize.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import { AppError } from './utils/AppError.js';
 import apiRouter from './routes/index.js';
 
 export function createApp() {
@@ -31,11 +32,11 @@ export function createApp() {
   app.use(
     cors({
       origin: (origin, cb) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (isOriginAllowed(origin)) {
           cb(null, true);
           return;
         }
-        cb(new Error('CORS origin not allowed'));
+        cb(new AppError('CORS origin not allowed', 403, 'CORS_ORIGIN_NOT_ALLOWED'));
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

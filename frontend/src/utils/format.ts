@@ -38,6 +38,21 @@ export function formatInr(amount: number): string {
 
 export function getErrorMessage(err: unknown, fallback = 'Something went wrong'): string {
   if (!err || typeof err !== 'object') return fallback;
-  const e = err as { data?: { message?: string }; message?: string };
-  return e.data?.message || e.message || fallback;
+  const e = err as {
+    status?: string | number;
+    error?: string;
+    data?: {
+      message?: string;
+      details?: Array<{ field?: string; message?: string }>;
+    };
+    message?: string;
+  };
+  if (e.data?.details && Array.isArray(e.data.details) && e.data.details[0]?.message) {
+    return e.data.details[0].message;
+  }
+  if (e.data?.message) return e.data.message;
+  if (e.status === 'FETCH_ERROR') {
+    return 'Cannot reach server (network or CORS blocked). Check backend URL & CLIENT_URL.';
+  }
+  return e.message || e.error || fallback;
 }
