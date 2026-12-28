@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Bell,
   Clock,
@@ -27,7 +27,13 @@ export function AppLayout() {
   const reconnecting = useAppSelector((s) => s.chat.reconnecting);
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const [logout] = useLogoutMutation();
+
+  // Hide mobile bottom navigation bar during active full-screen chat/video calls
+  // so message composers and call controls have full unobstructed viewport space.
+  const isImmersiveRoute =
+    location.pathname.startsWith('/chat') || location.pathname.startsWith('/video');
 
   const handleLogout = async () => {
     try {
@@ -52,7 +58,7 @@ export function AppLayout() {
   ];
 
   return (
-    <div className="min-h-screen nebula-bg flex flex-col lg:flex-row">
+    <div className="min-h-[100dvh] nebula-bg flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-white/10 bg-[#070b20]/90 backdrop-blur-xl px-4 py-5 z-30">
         <OmniLiveInLogo size="sm" linkTo="/dashboard" className="px-2 mb-6" />
@@ -141,9 +147,9 @@ export function AppLayout() {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
+      <div className="flex-1 lg:pl-64 flex flex-col min-h-[100dvh]">
         {/* Top bar */}
-        <header className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 h-16 border-b border-white/10 bg-[#060818]/80 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 pt-safe flex items-center justify-between px-3 sm:px-6 h-14 sm:h-16 border-b border-white/10 bg-[#060818]/85 backdrop-blur-xl">
           <div className="lg:hidden">
             <OmniLiveInLogo size="sm" linkTo="/dashboard" />
           </div>
@@ -164,7 +170,11 @@ export function AppLayout() {
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <span className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-success/10 border border-success/30 text-[10px] font-semibold text-success">
+              <span className="w-1.5 h-1.5 rounded-full bg-success" />
+              {onlineUsers}
+            </span>
             {reconnecting && (
               <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs">
                 Reconnecting...
@@ -172,10 +182,10 @@ export function AppLayout() {
             )}
             <Link
               to="/notifications"
-              className="relative p-2.5 rounded-xl bg-white/5 border border-white/10 text-muted hover:text-white hover:border-cyan/40 transition"
+              className="relative p-2 sm:p-2.5 rounded-xl bg-white/5 border border-white/10 text-muted hover:text-white hover:border-cyan/40 transition"
               aria-label="Notifications"
             >
-              <Bell className="w-4.5 h-4.5" />
+              <Bell className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
               {unread > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] rounded-full bg-accent text-[10px] font-bold text-white flex items-center justify-center px-1">
                   {unread > 9 ? '9+' : unread}
@@ -184,7 +194,7 @@ export function AppLayout() {
             </Link>
             <Link
               to="/profile"
-              className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 pl-1.5 pr-3 py-1 hover:border-primary/50 transition"
+              className="flex items-center gap-2 rounded-xl bg-white/5 border border-white/10 pl-1 pr-1 sm:pr-3 py-1 hover:border-primary/50 transition"
             >
               <div className="w-7 h-7 rounded-lg bg-brand-gradient flex items-center justify-center text-xs font-bold text-white overflow-hidden">
                 {user?.avatarUrl ? (
@@ -200,57 +210,70 @@ export function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 pb-24 lg:pb-8">
+        <main className={`flex-1 ${isImmersiveRoute ? 'pb-0' : 'pb-24 lg:pb-8'}`}>
           <Outlet />
         </main>
       </div>
 
-      {/* Mobile bottom nav with center glowing Video button matching reference #1 & #2 */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-[70px] bg-[#070b20]/95 backdrop-blur-xl border-t border-white/10 flex items-center justify-around px-2">
-        <NavLink
-          to="/dashboard"
-          className={({ isActive }) =>
-            `flex flex-col items-center gap-1 text-[11px] ${isActive ? 'text-cyan' : 'text-muted'}`
-          }
+      {/* Mobile bottom nav — hidden during active /chat & /video sessions */}
+      {!isImmersiveRoute && (
+        <nav
+          className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#070b20]/95 backdrop-blur-xl border-t border-white/10 flex items-center justify-around px-2 pt-2"
+          style={{ paddingBottom: 'max(0.6rem, env(safe-area-inset-bottom))' }}
         >
-          <Home className="w-5 h-5" />
-          <span>Home</span>
-        </NavLink>
-        <NavLink
-          to="/history"
-          className={({ isActive }) =>
-            `flex flex-col items-center gap-1 text-[11px] ${isActive ? 'text-cyan' : 'text-muted'}`
-          }
-        >
-          <Clock className="w-5 h-5" />
-          <span>History</span>
-        </NavLink>
-        <Link
-          to="/searching?mode=video&preference=random"
-          aria-label="Start Video Chat"
-          className="-mt-6 w-14 h-14 rounded-full bg-blue-gradient flex items-center justify-center text-white shadow-[0_0_24px_rgba(0,212,255,0.55)] border-4 border-[#060818] active:scale-95 transition"
-        >
-          <Video className="w-6 h-6" />
-        </Link>
-        <NavLink
-          to="/profile"
-          className={({ isActive }) =>
-            `flex flex-col items-center gap-1 text-[11px] ${isActive ? 'text-cyan' : 'text-muted'}`
-          }
-        >
-          <User className="w-5 h-5" />
-          <span>Profile</span>
-        </NavLink>
-        <NavLink
-          to="/settings"
-          className={({ isActive }) =>
-            `flex flex-col items-center gap-1 text-[11px] ${isActive ? 'text-cyan' : 'text-muted'}`
-          }
-        >
-          <Settings className="w-5 h-5" />
-          <span>Settings</span>
-        </NavLink>
-      </nav>
+          <NavLink
+            to="/dashboard"
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-1 min-w-[56px] py-1 text-[11px] ${
+                isActive ? 'text-cyan font-semibold' : 'text-muted'
+              }`
+            }
+          >
+            <Home className="w-5 h-5" />
+            <span>Home</span>
+          </NavLink>
+          <NavLink
+            to="/history"
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-1 min-w-[56px] py-1 text-[11px] ${
+                isActive ? 'text-cyan font-semibold' : 'text-muted'
+              }`
+            }
+          >
+            <Clock className="w-5 h-5" />
+            <span>History</span>
+          </NavLink>
+          <Link
+            to="/searching?mode=video&preference=random"
+            aria-label="Start Video Chat"
+            className="-mt-7 w-14 h-14 rounded-full bg-blue-gradient flex items-center justify-center text-white shadow-[0_0_24px_rgba(0,212,255,0.55)] border-4 border-[#060818] active:scale-95 transition shrink-0"
+          >
+            <Video className="w-6 h-6" />
+          </Link>
+          <NavLink
+            to="/profile"
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-1 min-w-[56px] py-1 text-[11px] ${
+                isActive ? 'text-cyan font-semibold' : 'text-muted'
+              }`
+            }
+          >
+            <User className="w-5 h-5" />
+            <span>Profile</span>
+          </NavLink>
+          <NavLink
+            to="/settings"
+            className={({ isActive }) =>
+              `flex flex-col items-center gap-1 min-w-[56px] py-1 text-[11px] ${
+                isActive ? 'text-cyan font-semibold' : 'text-muted'
+              }`
+            }
+          >
+            <Settings className="w-5 h-5" />
+            <span>Settings</span>
+          </NavLink>
+        </nav>
+      )}
 
       <UpgradeModal />
     </div>

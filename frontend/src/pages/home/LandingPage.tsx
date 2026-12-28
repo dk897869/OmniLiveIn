@@ -337,8 +337,8 @@ export default function LandingPage() {
       onClick={() => openMenu && setOpenMenu(null)}
     >
       {/* Azar-style sleek top navbar */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#05060f]/90 backdrop-blur-xl">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <header className="sticky top-0 z-40 pt-safe border-b border-white/[0.07] bg-[#05060f]/90 backdrop-blur-xl">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-7 lg:gap-9">
             <OmniLiveInLogo size="sm" linkTo="/" />
 
@@ -380,7 +380,7 @@ export default function LandingPage() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/pricing"
               className="hidden lg:inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white text-[#060818] text-xs font-extrabold border-2 border-purple-400/70 hover:brightness-95 transition"
@@ -390,7 +390,8 @@ export default function LandingPage() {
             </Link>
             <Link
               to="/pricing"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white transition"
+              aria-label="Premium Plans"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white transition"
             >
               <Crown className="w-3.5 h-3.5 text-amber-300" />
               <span className="hidden sm:inline">Premium</span>
@@ -398,14 +399,14 @@ export default function LandingPage() {
             {user ? (
               <Link
                 to="/dashboard"
-                className="px-4 py-2 rounded-full bg-white text-[#060818] text-xs font-extrabold hover:bg-cyan transition"
+                className="px-3.5 sm:px-4 py-2 rounded-full bg-white text-[#060818] text-xs font-extrabold hover:bg-cyan transition whitespace-nowrap"
               >
                 Dashboard
               </Link>
             ) : (
               <Link
                 to="/login"
-                className="px-4 py-2 rounded-full bg-white text-[#060818] text-xs font-extrabold hover:bg-cyan transition"
+                className="px-3.5 sm:px-4 py-2 rounded-full bg-white text-[#060818] text-xs font-extrabold hover:bg-cyan transition whitespace-nowrap"
               >
                 Log in
               </Link>
@@ -415,11 +416,11 @@ export default function LandingPage() {
       </header>
 
       {/* Main Azar-meets-Omegle Split Stage Hero */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      <section className="max-w-[1440px] mx-auto px-3 sm:px-6 pt-3 sm:pt-6 pb-10 sm:pb-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
           {/* LEFT: Interactive Matching Stage */}
           <div
-            className="lg:col-span-6 relative rounded-[28px] overflow-hidden min-h-[500px] sm:min-h-[560px] flex flex-col justify-between p-5 sm:p-6 border border-white/10 bg-[#0d1020] shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
+            className="lg:col-span-6 relative rounded-[24px] sm:rounded-[28px] overflow-hidden min-h-[460px] sm:min-h-[560px] flex flex-col justify-between p-4 sm:p-6 border border-white/10 bg-[#0d1020] shadow-[0_24px_80px_rgba(0,0,0,0.65)]"
             style={{
               backgroundImage:
                 'radial-gradient(ellipse 65% 55% at 20% 15%, rgba(124,58,237,0.22), transparent 65%), radial-gradient(ellipse 60% 50% at 85% 85%, rgba(0,212,255,0.16), transparent 65%), linear-gradient(145deg, #13162b 0%, #090b17 100%)',
@@ -569,107 +570,149 @@ export default function LandingPage() {
               )}
             </div>
 
-            {/* Bottom Floating Azar-Style Pill Control Dock */}
+            {/* Bottom Floating Azar-Style Pill Control Dock (mobile-first responsive) */}
             <div
-              className="relative z-30 flex flex-wrap items-center gap-2.5 sm:gap-3"
+              className="relative z-30 space-y-2.5 sm:space-y-0 sm:flex sm:flex-wrap sm:items-center sm:gap-3"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Gender Filter Pill */}
-              <div className="relative">
+              {/* Mobile-only Video / Text toggle */}
+              <div className="md:hidden grid grid-cols-2 gap-1 p-1 rounded-full bg-black/55 border border-white/15 backdrop-blur-md">
                 <button
                   type="button"
-                  onClick={() => setOpenMenu(openMenu === 'gender' ? null : 'gender')}
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-black/60 hover:bg-black/75 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-bold text-white transition"
+                  onClick={() => setMode('video')}
+                  className={`py-2 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+                    mode === 'video' ? 'bg-blue-gradient text-white shadow-neon-blue' : 'text-muted'
+                  }`}
                 >
-                  <span className="text-pink-400">♀</span>
-                  <span className="text-cyan -ml-1.5">♂</span>
-                  <span>{genderLabel}</span>
-                  <ChevronDown className="w-4 h-4 text-muted" />
+                  <Video className="w-3.5 h-3.5" /> Video
                 </button>
-
-                {openMenu === 'gender' && (
-                  <div className="absolute bottom-full left-0 mb-2 w-56 rounded-2xl bg-[#10152D] border border-white/15 shadow-2xl p-2 space-y-1">
-                    {[
-                      { id: 'random' as const, label: 'Random (Both)', note: '100% Free Forever' },
-                      { id: 'only_girls' as const, label: '♀ Only Girls', note: '2 free trials, then Pro' },
-                      { id: 'only_boys' as const, label: '♂ Only Boys', note: '2 free trials, then Pro' },
-                    ].map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => {
-                          setPreference(opt.id);
-                          setOpenMenu(null);
-                        }}
-                        className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between transition ${
-                          preference === opt.id
-                            ? 'bg-primary/25 text-white border border-cyan/40'
-                            : 'hover:bg-white/5 text-white/85'
-                        }`}
-                      >
-                        <div>
-                          <p className="text-xs font-bold">{opt.label}</p>
-                          <p className="text-[10px] text-muted">{opt.note}</p>
-                        </div>
-                        {preference === opt.id && <Check className="w-4 h-4 text-cyan" />}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setMode('text')}
+                  className={`py-2 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 transition ${
+                    mode === 'text' ? 'bg-cta-gradient text-white shadow-neon-purple' : 'text-muted'
+                  }`}
+                >
+                  <MessageCircle className="w-3.5 h-3.5" /> Text
+                </button>
               </div>
 
-              {/* Country Filter Pill */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setOpenMenu(openMenu === 'country' ? null : 'country')}
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-black/60 hover:bg-black/75 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-bold text-white transition"
-                >
-                  <Globe className="w-4 h-4 text-success" />
-                  <span className="max-w-[100px] truncate">{countryLabel}</span>
-                  <ChevronDown className="w-4 h-4 text-muted" />
-                </button>
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-2.5">
+                {/* Gender Filter Pill */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenMenu(openMenu === 'gender' ? null : 'gender')}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-3 rounded-full bg-black/60 hover:bg-black/75 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-bold text-white transition"
+                  >
+                    <span className="text-pink-400">♀</span>
+                    <span className="text-cyan -ml-1.5">♂</span>
+                    <span className="truncate">{genderLabel}</span>
+                    <ChevronDown className="w-4 h-4 text-muted shrink-0" />
+                  </button>
 
-                {openMenu === 'country' && (
-                  <div className="absolute bottom-full left-0 mb-2 w-52 max-h-60 overflow-y-auto rounded-2xl bg-[#10152D] border border-white/15 shadow-2xl p-2 space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCountry('GLOBAL');
-                        setOpenMenu(null);
-                      }}
-                      className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between ${
-                        country === 'GLOBAL' ? 'bg-cyan/20 text-cyan' : 'hover:bg-white/5'
-                      }`}
-                    >
-                      🌍 Global (Any)
-                      {country === 'GLOBAL' && <Check className="w-3.5 h-3.5" />}
-                    </button>
-                    {COUNTRIES.map((c) => (
-                      <button
-                        key={c.code}
-                        type="button"
-                        onClick={() => {
-                          setCountry(c.code);
-                          setOpenMenu(null);
-                        }}
-                        className={`w-full text-left px-3 py-2 rounded-xl text-xs font-medium flex items-center justify-between ${
-                          country === c.code ? 'bg-cyan/20 text-cyan' : 'hover:bg-white/5 text-white/85'
-                        }`}
-                      >
-                        {c.name}
-                        {country === c.code && <Check className="w-3.5 h-3.5" />}
-                      </button>
-                    ))}
-                  </div>
-                )}
+                  {openMenu === 'gender' && (
+                    <>
+                      <div
+                        className="sm:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+                        onClick={() => setOpenMenu(null)}
+                      />
+                      <div className="fixed sm:absolute bottom-0 sm:bottom-full inset-x-0 sm:inset-x-auto sm:left-0 sm:mb-2 z-50 w-full sm:w-60 rounded-t-3xl sm:rounded-2xl bg-[#10152D] border border-white/15 shadow-2xl p-4 sm:p-2 pb-safe sm:pb-2 space-y-1.5">
+                        <p className="sm:hidden text-sm font-extrabold text-white mb-2 px-1">
+                          Select Match Filter
+                        </p>
+                        {[
+                          { id: 'random' as const, label: 'Random (Both)', note: '100% Free Forever' },
+                          { id: 'only_girls' as const, label: '♀ Only Girls', note: '2 free trials, then Pro' },
+                          { id: 'only_boys' as const, label: '♂ Only Boys', note: '2 free trials, then Pro' },
+                        ].map((opt) => (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => {
+                              setPreference(opt.id);
+                              setOpenMenu(null);
+                            }}
+                            className={`w-full text-left px-3.5 py-3 sm:py-2.5 rounded-xl flex items-center justify-between transition ${
+                              preference === opt.id
+                                ? 'bg-primary/25 text-white border border-cyan/40'
+                                : 'hover:bg-white/5 text-white/85'
+                            }`}
+                          >
+                            <div>
+                              <p className="text-sm sm:text-xs font-bold">{opt.label}</p>
+                              <p className="text-[11px] sm:text-[10px] text-muted">{opt.note}</p>
+                            </div>
+                            {preference === opt.id && <Check className="w-4 h-4 text-cyan" />}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* Country Filter Pill */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setOpenMenu(openMenu === 'country' ? null : 'country')}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-3 rounded-full bg-black/60 hover:bg-black/75 border border-white/20 backdrop-blur-md text-xs sm:text-sm font-bold text-white transition"
+                  >
+                    <Globe className="w-4 h-4 text-success shrink-0" />
+                    <span className="max-w-[92px] truncate">{countryLabel}</span>
+                    <ChevronDown className="w-4 h-4 text-muted shrink-0" />
+                  </button>
+
+                  {openMenu === 'country' && (
+                    <>
+                      <div
+                        className="sm:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
+                        onClick={() => setOpenMenu(null)}
+                      />
+                      <div className="fixed sm:absolute bottom-0 sm:bottom-full inset-x-0 sm:inset-x-auto sm:left-0 sm:mb-2 z-50 w-full sm:w-56 max-h-[60dvh] sm:max-h-60 overflow-y-auto rounded-t-3xl sm:rounded-2xl bg-[#10152D] border border-white/15 shadow-2xl p-4 sm:p-2 pb-safe sm:pb-2 space-y-1">
+                        <p className="sm:hidden text-sm font-extrabold text-white mb-2 px-1">
+                          Select Country
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCountry('GLOBAL');
+                            setOpenMenu(null);
+                          }}
+                          className={`w-full text-left px-3.5 py-2.5 sm:py-2 rounded-xl text-sm sm:text-xs font-semibold flex items-center justify-between ${
+                            country === 'GLOBAL' ? 'bg-cyan/20 text-cyan' : 'hover:bg-white/5'
+                          }`}
+                        >
+                          🌍 Global (Any)
+                          {country === 'GLOBAL' && <Check className="w-3.5 h-3.5" />}
+                        </button>
+                        {COUNTRIES.map((c) => (
+                          <button
+                            key={c.code}
+                            type="button"
+                            onClick={() => {
+                              setCountry(c.code);
+                              setOpenMenu(null);
+                            }}
+                            className={`w-full text-left px-3.5 py-2.5 sm:py-2 rounded-xl text-sm sm:text-xs font-medium flex items-center justify-between ${
+                              country === c.code ? 'bg-cyan/20 text-cyan' : 'hover:bg-white/5 text-white/85'
+                            }`}
+                          >
+                            {c.name}
+                            {country === c.code && <Check className="w-3.5 h-3.5" />}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
               </div>
 
               {/* Primary Azar White Pill CTA */}
               <button
                 type="button"
                 onClick={() => handleStartMatch()}
-                className="flex-1 min-w-[190px] inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-white text-[#060818] font-extrabold text-sm shadow-[0_0_28px_rgba(0,212,255,0.35)] hover:bg-gradient-to-r hover:from-cyan hover:to-white transition active:scale-[0.98]"
+                className="w-full sm:w-auto sm:flex-1 sm:min-w-[180px] inline-flex items-center justify-center gap-2.5 px-6 py-3.5 sm:py-3 rounded-full bg-white text-[#060818] font-extrabold text-sm shadow-[0_0_28px_rgba(0,212,255,0.35)] hover:bg-gradient-to-r hover:from-cyan hover:to-white transition active:scale-[0.98]"
               >
                 {mode === 'video' ? (
                   <Video className="w-4.5 h-4.5" />
@@ -759,7 +802,7 @@ export default function LandingPage() {
             },
             {
               icon: <Shuffle className="w-6 h-6 text-purple-300" />,
-              title: 'Instant Skip (`Esc`)',
+              title: 'Instant Skip (Esc)',
               desc: 'Jump to the next stranger seamlessly with a single tap or press Esc during video calls.',
             },
             {

@@ -167,23 +167,23 @@ export default function VideoCallPage() {
   return (
     <div
       ref={containerRef}
-      className="min-h-[calc(100vh-4rem)] nebula-bg px-3 sm:px-6 py-4 flex flex-col gap-4"
+      className="min-h-[calc(100dvh-3.5rem)] sm:min-h-[calc(100dvh-4rem)] nebula-bg px-3 sm:px-6 py-3 sm:py-4 pb-safe flex flex-col gap-3 sm:gap-4"
     >
       {/* Top Status Pills matching reference #5 */}
       <div className="flex flex-wrap items-center justify-between gap-2 max-w-6xl mx-auto w-full">
         <div className="flex items-center gap-2">
-          <span className="px-3.5 py-1.5 rounded-full bg-surface/90 border border-cyan/35 text-xs font-semibold text-white">
+          <span className="px-3 py-1.5 rounded-full bg-surface/90 border border-cyan/35 text-[11px] sm:text-xs font-semibold text-white">
             {activeMatch?.preference === 'random'
               ? 'Random Chat — Free'
               : `${(activeMatch?.preference || 'random').replace('_', ' ')}`}
           </span>
           <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface/80 border border-white/15 text-xs text-muted">
-            <ShieldCheck className="w-3.5 h-3.5 text-cyan" /> Safe & Private (P2P)
+            <ShieldCheck className="w-3.5 h-3.5 text-cyan" /> Safe &amp; Private (P2P)
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface/80 border border-white/15 text-xs capitalize">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-surface/80 border border-white/15 text-[11px] sm:text-xs capitalize">
             <span className={`w-2 h-2 rounded-full ${qualityColor}`} />
             {quality}
           </span>
@@ -206,7 +206,7 @@ export default function VideoCallPage() {
 
       {/* Main Video Grid (Desktop: 2 side-by-side panels; Mobile: Remote main + floating local) */}
       <div className="flex-1 max-w-6xl mx-auto w-full flex gap-4 min-h-0">
-        <div className="flex-1 relative grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+        <div className="flex-1 relative grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 items-stretch">
           {/* Local video panel ("You") */}
           <div className="hidden md:flex relative rounded-3xl overflow-hidden border-2 border-cyan/60 shadow-neon-blue bg-[#080d22] min-h-[340px]">
             <video
@@ -233,7 +233,7 @@ export default function VideoCallPage() {
           </div>
 
           {/* Remote video panel ("Stranger") */}
-          <div className="relative rounded-3xl overflow-hidden border-2 border-cyan/60 shadow-neon-blue bg-[#080d22] min-h-[380px] md:min-h-[340px]">
+          <div className="relative rounded-3xl overflow-hidden border-2 border-cyan/60 shadow-neon-blue bg-[#080d22] h-[50dvh] min-h-[290px] sm:h-auto md:min-h-[340px]">
             <video
               ref={remoteVideoRef}
               autoPlay
@@ -251,30 +251,36 @@ export default function VideoCallPage() {
                 </p>
               </div>
             )}
-            <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur text-xs font-semibold text-white">
+            <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur text-xs font-semibold text-white">
               <span className="w-2 h-2 rounded-full bg-success" /> Stranger
             </span>
 
-            {/* Floating mobile local preview */}
+            {/* Floating mobile local preview with live filter */}
             {localStream && (
-              <div className="md:hidden absolute top-3.5 right-3.5 w-24 h-32 rounded-2xl overflow-hidden border-2 border-white/50 shadow-lg bg-black">
+              <div className="md:hidden absolute top-3 right-3 w-20 h-28 sm:w-24 sm:h-32 rounded-2xl overflow-hidden border-2 border-white/50 shadow-lg bg-black">
                 <video
                   autoPlay
                   playsInline
                   muted
+                  style={{ filter: activeFilter.css }}
                   ref={(el) => {
                     if (el && localStream && el.srcObject !== localStream) {
                       el.srcObject = localStream;
                     }
                   }}
-                  className="w-full h-full object-cover scale-x-[-1]"
+                  className={`w-full h-full object-cover scale-x-[-1] transition-all ${cameraOff ? 'opacity-0' : ''}`}
                 />
+                {cameraOff && (
+                  <div className="absolute inset-0 flex items-center justify-center text-[10px] text-muted">
+                    Off
+                  </div>
+                )}
               </div>
             )}
           </div>
 
           {mediaError && (
-            <div className="md:col-span-2 rounded-2xl bg-danger/15 border border-danger/45 p-4 text-xs sm:text-sm text-red-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="md:col-span-2 rounded-2xl bg-danger/15 border border-danger/45 p-3.5 text-xs sm:text-sm text-red-100 flex flex-col sm:flex-row items-center justify-between gap-3">
               <span>{mediaError}</span>
               <button onClick={retry} className="btn-glass py-1.5 px-4 text-xs shrink-0">
                 Retry Media
@@ -283,7 +289,7 @@ export default function VideoCallPage() {
           )}
         </div>
 
-        {/* Collapsible in-call text chat panel */}
+        {/* Desktop Collapsible in-call text chat panel */}
         {chatOpen && (
           <div className="hidden lg:flex w-80 flex-col rounded-3xl glass-panel border border-white/15 overflow-hidden">
             <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
@@ -296,7 +302,7 @@ export default function VideoCallPage() {
               {messages.map((m) => (
                 <div
                   key={m.clientMessageId}
-                  className={`text-xs rounded-xl px-3 py-2 max-w-[85%] ${
+                  className={`text-xs rounded-xl px-3 py-2 max-w-[85%] break-words ${
                     m.sender === 'me'
                       ? 'ml-auto bg-secondary text-white'
                       : m.sender === 'system'
@@ -322,6 +328,78 @@ export default function VideoCallPage() {
           </div>
         )}
       </div>
+
+      {/* Mobile Slide-Up In-Call Chat Drawer */}
+      {chatOpen && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end"
+          onClick={() => setChatOpen(false)}
+        >
+          <div
+            className="w-full h-[65dvh] rounded-t-3xl bg-[#0c1129] border-t border-cyan/35 flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+              <span className="text-sm font-bold text-white">In-Call Chat</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (!sessionId) return;
+                    const prompt = ICEBREAKERS[Math.floor(Math.random() * ICEBREAKERS.length)];
+                    sendMessage(sessionId, prompt);
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent/20 border border-accent/40 text-[11px] font-semibold text-pink-200"
+                >
+                  <Sparkles className="w-3 h-3" /> Icebreaker
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChatOpen(false)}
+                  className="p-1.5 rounded-lg bg-white/5 text-muted hover:text-white"
+                  aria-label="Close chat drawer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
+              {messages.map((m) => (
+                <div
+                  key={m.clientMessageId}
+                  className={`text-sm rounded-2xl px-3.5 py-2 max-w-[85%] break-words ${
+                    m.sender === 'me'
+                      ? 'ml-auto bg-secondary text-white'
+                      : m.sender === 'system'
+                        ? 'mx-auto text-xs text-muted text-center bg-transparent'
+                        : 'bg-white/10 text-white'
+                  }`}
+                >
+                  {m.content}
+                </div>
+              ))}
+            </div>
+            <form
+              onSubmit={sendInCallMsg}
+              className="p-3 pb-safe border-t border-white/10 bg-surface flex items-center gap-2"
+            >
+              <input
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Type a message..."
+                className="flex-1 omni-input py-2.5 rounded-full"
+              />
+              <button
+                type="submit"
+                className="w-11 h-11 rounded-full bg-blue-gradient text-white flex items-center justify-center shrink-0"
+                aria-label="Send message"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Call Timer Pill (matches reference #5) */}
       <div className="flex justify-center">

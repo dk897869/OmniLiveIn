@@ -14,13 +14,13 @@ export function AuthLayout({
   subline = 'Around the World',
 }: AuthLayoutProps) {
   return (
-    <div className="min-h-screen nebula-bg relative overflow-hidden flex flex-col">
+    <div className="min-h-[100dvh] nebula-bg relative overflow-hidden flex flex-col pb-safe">
       {/* Decorative glowing orbs matching reference screens */}
       <div className="pointer-events-none fixed -top-24 -left-24 w-96 h-96 rounded-full bg-accent/20 blur-[120px]" />
       <div className="pointer-events-none fixed -bottom-24 -right-24 w-96 h-96 rounded-full bg-primary/25 blur-[120px]" />
 
       {/* Top right language selector */}
-      <header className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-5 flex items-center justify-between relative z-10">
+      <header className="w-full max-w-7xl mx-auto px-4 sm:px-6 pt-safe pt-4 flex items-center justify-between relative z-10">
         <div className="lg:hidden">
           <OmniLiveInLogo size="sm" />
         </div>

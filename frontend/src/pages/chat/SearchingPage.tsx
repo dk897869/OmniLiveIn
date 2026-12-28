@@ -138,7 +138,7 @@ export default function SearchingPage() {
         : 'Random Chat';
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center p-4">
+    <div className="min-h-[calc(100dvh-3.5rem)] sm:min-h-[calc(100dvh-4rem)] flex items-center justify-center p-4 pb-safe">
       <div className="glass-card-purple rounded-3xl w-full max-w-lg p-6 sm:p-8 text-center">
         {/* Badges */}
         <div className="flex flex-wrap items-center justify-center gap-2 mb-6">

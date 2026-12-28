@@ -122,14 +122,14 @@ export default function TextChatPage() {
   }
 
   return (
-    <div className="h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] flex">
+    <div className="h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] flex">
       {/* Main Central Conversation Column */}
       <div className="flex-1 flex flex-col min-w-0 max-w-5xl mx-auto w-full px-0 sm:px-4 sm:py-4">
         <div className="flex-1 flex flex-col sm:rounded-3xl sm:border sm:border-white/10 bg-[#080d22]/85 backdrop-blur-xl overflow-hidden shadow-glass-card">
           {/* Random Chat Header Banner (matches reference #4!) */}
-          <div className="px-4 py-3 border-b border-white/10 bg-surface/80 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-cyan p-[2px] shrink-0">
+          <div className="px-3 sm:px-4 py-2.5 sm:py-3 border-b border-white/10 bg-surface/80 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-primary to-cyan p-[2px] shrink-0">
                 <div className="w-full h-full rounded-full bg-[#0a0f25] flex items-center justify-center text-sm font-bold text-white">
                   S
                 </div>
@@ -138,9 +138,9 @@ export default function TextChatPage() {
                 <p className="text-sm font-bold text-white truncate">
                   {activeMatch?.partner.alias || 'Stranger'}
                 </p>
-                <p className="text-[11px] flex items-center gap-1.5 text-muted">
+                <p className="text-[11px] flex items-center gap-1.5 text-muted truncate">
                   <span
-                    className={`w-2 h-2 rounded-full ${
+                    className={`w-2 h-2 rounded-full shrink-0 ${
                       status === 'matched' ? 'bg-success' : 'bg-danger'
                     }`}
                   />
@@ -153,15 +153,23 @@ export default function TextChatPage() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <button
+                onClick={handleEnd}
+                aria-label="End chat"
+                className="xl:hidden inline-flex items-center justify-center rounded-xl border border-danger/35 bg-danger/10 p-2 text-red-300 hover:bg-danger/20 transition"
+              >
+                <XCircle className="w-4 h-4" />
+              </button>
               <button
                 onClick={() => setReportOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-white hover:bg-danger/20 hover:border-danger/50 transition"
+                aria-label="Report user"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/5 px-2.5 sm:px-3 py-2 text-xs font-semibold text-white hover:bg-danger/20 hover:border-danger/50 transition"
               >
                 <Flag className="w-3.5 h-3.5 text-danger" />
                 <span className="hidden sm:inline">Report</span>
               </button>
-              <button onClick={handleNext} className="btn-blue-gradient py-2 px-3.5 text-xs">
+              <button onClick={handleNext} className="btn-blue-gradient py-2 px-3 sm:px-3.5 text-xs">
                 <SkipForward className="w-3.5 h-3.5" /> Next
               </button>
             </div>
@@ -318,7 +326,7 @@ export default function TextChatPage() {
           {/* Message Composer */}
           <form
             onSubmit={handleSend}
-            className="p-3 border-t border-white/10 bg-surface/90 flex items-center gap-2"
+            className="p-2.5 sm:p-3 pb-safe border-t border-white/10 bg-surface/90 flex items-center gap-2"
           >
             <button
               type="button"
