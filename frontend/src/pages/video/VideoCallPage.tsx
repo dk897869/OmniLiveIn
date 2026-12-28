@@ -14,7 +14,9 @@ import {
   Send,
   ShieldCheck,
   Shuffle,
+  Sparkles,
   Volume2,
+  Wand2,
   X,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -24,6 +26,22 @@ import { useAppDispatch, useAppSelector } from '../../redux/store';
 import { resetMatch } from '../../redux/chatSlice';
 import { ReportModal } from '../../components/ReportModal';
 import { formatDuration } from '../../utils/format';
+
+const VIDEO_FILTERS = [
+  { id: 'normal', label: 'Natural', css: 'none' },
+  { id: 'vibrant', label: 'Vibrant', css: 'saturate(1.35) contrast(1.06)' },
+  { id: 'warm', label: 'Golden', css: 'sepia(0.18) saturate(1.25) brightness(1.05)' },
+  { id: 'cyber', label: 'Neon', css: 'contrast(1.12) saturate(1.4) hue-rotate(-12deg)' },
+  { id: 'mono', label: 'Noir', css: 'grayscale(1) contrast(1.15)' },
+] as const;
+
+const ICEBREAKERS = [
+  'What is the best place you have ever visited?',
+  'If you could master any skill overnight, what would it be?',
+  'Favorite movie or series you can rewatch anytime?',
+  'What song is stuck in your head right now?',
+  'Coffee, chai, or something cold?',
+];
 
 export default function VideoCallPage() {
   const { sessionId: routeSessionId } = useParams();
@@ -60,6 +78,23 @@ export default function VideoCallPage() {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [reportOpen, setReportOpen] = useState(false);
+  const [filterIdx, setFilterIdx] = useState(0);
+  const activeFilter = VIDEO_FILTERS[filterIdx];
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA'].includes(target.tagName)) return;
+      if (e.key === 'Escape' && !reportOpen && status === 'matched') {
+        cleanup();
+        const pref = activeMatch?.preference || selectedPreference;
+        nextMatch({ sessionId, mode: 'video', preference: pref });
+        navigate(`/searching?mode=video&preference=${pref}`);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [reportOpen, status, cleanup, activeMatch, selectedPreference, nextMatch, sessionId, navigate]);
 
   useEffect(() => {
     if (localVideoRef.current && localStream) {
@@ -179,7 +214,8 @@ export default function VideoCallPage() {
               autoPlay
               playsInline
               muted
-              className={`w-full h-full object-cover scale-x-[-1] ${cameraOff ? 'opacity-0' : ''}`}
+              style={{ filter: activeFilter.css }}
+              className={`w-full h-full object-cover scale-x-[-1] transition-all duration-300 ${cameraOff ? 'opacity-0' : ''}`}
             />
             {cameraOff && (
               <div className="absolute inset-0 flex items-center justify-center text-muted text-sm">
@@ -189,6 +225,11 @@ export default function VideoCallPage() {
             <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur text-xs font-semibold text-white">
               <span className="w-2 h-2 rounded-full bg-success" /> You
             </span>
+            {activeFilter.id !== 'normal' && (
+              <span className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur border border-cyan/40 text-[11px] font-semibold text-cyan">
+                {activeFilter.label}
+              </span>
+            )}
           </div>
 
           {/* Remote video panel ("Stranger") */}
@@ -338,6 +379,36 @@ export default function VideoCallPage() {
           <span className="text-[11px] text-muted">Speaker</span>
         </button>
 
+        <button
+          onClick={() => {
+            const next = (filterIdx + 1) % VIDEO_FILTERS.length;
+            setFilterIdx(next);
+            toast(`Filter: ${VIDEO_FILTERS[next].label}`, { icon: '✨', duration: 1500 });
+          }}
+          className="flex flex-col items-center gap-1.5 group"
+        >
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface border border-white/25 text-white flex items-center justify-center group-hover:border-cyan transition">
+            <Wand2 className="w-5 h-5" />
+          </div>
+          <span className="text-[11px] text-muted">{activeFilter.label}</span>
+        </button>
+
+        <button
+          onClick={() => {
+            if (!sessionId) return;
+            const prompt = ICEBREAKERS[Math.floor(Math.random() * ICEBREAKERS.length)];
+            setChatOpen(true);
+            sendMessage(sessionId, prompt);
+            toast('Icebreaker sent!', { icon: '💬', duration: 1500 });
+          }}
+          className="hidden sm:flex flex-col items-center gap-1.5 group"
+        >
+          <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface border border-white/25 text-white flex items-center justify-center group-hover:border-accent transition">
+            <Sparkles className="w-5 h-5 text-pink-300" />
+          </div>
+          <span className="text-[11px] text-muted">Icebreaker</span>
+        </button>
+
         <button onClick={flipCamera} className="flex flex-col items-center gap-1.5 group">
           <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-surface border border-white/25 text-white flex items-center justify-center group-hover:border-cyan transition">
             <RefreshCw className="w-5 h-5" />
@@ -359,7 +430,7 @@ export default function VideoCallPage() {
           <Flag className="w-4 h-4 text-danger" /> Report
         </button>
         <button onClick={handleNext} className="btn-blue-gradient rounded-full py-3">
-          <Shuffle className="w-4 h-4" /> Next Chat
+          <Shuffle className="w-4 h-4" /> Next Chat <span className="hidden sm:inline text-[11px] opacity-80">(Esc)</span>
         </button>
       </div>
 

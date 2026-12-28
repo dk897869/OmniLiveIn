@@ -27,6 +27,12 @@ export default function SearchingPage() {
       ? params.get('preference')
       : 'random'
   ) as MatchPreference;
+  const countryParam = params.get('country') || '';
+  const interestsParam = (params.get('interests') || '')
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, 5);
 
   const [cameraReady, setCameraReady] = useState(mode === 'text');
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -89,7 +95,7 @@ export default function SearchingPage() {
         mode: targetMode,
         preference: targetPref,
         language: user?.language,
-        country: user?.country,
+        country: countryParam || user?.country,
       });
     } catch {
       toast.error('Could not check matchmaking eligibility.');
@@ -142,10 +148,27 @@ export default function SearchingPage() {
           <span className="px-3 py-1 rounded-full bg-cyan/15 border border-cyan/40 text-xs font-semibold text-cyan capitalize">
             {mode} mode
           </span>
+          {countryParam && (
+            <span className="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-white">
+              {countryParam}
+            </span>
+          )}
           <span className="px-3 py-1 rounded-full bg-success/10 border border-success/30 text-xs font-semibold text-success inline-flex items-center gap-1.5">
             <Users className="w-3.5 h-3.5" /> {onlineUsers} online
           </span>
         </div>
+        {interestsParam.length > 0 && (
+          <div className="flex flex-wrap items-center justify-center gap-1.5 -mt-3 mb-5">
+            {interestsParam.map((tag) => (
+              <span
+                key={tag}
+                className="px-2.5 py-0.5 rounded-full bg-accent/15 border border-accent/40 text-[11px] font-semibold text-pink-200"
+              >
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
 
         {/* Camera preview for video mode */}
         {mode === 'video' && (
