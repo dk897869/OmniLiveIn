@@ -1,5 +1,25 @@
+import { createRequire } from 'node:module';
 import pino from 'pino';
-import { env, isProd, isTest } from './env.js';
+import { isProd, isTest } from './env.js';
+
+const require = createRequire(import.meta.url);
+
+function resolvePrettyTransport() {
+  if (isProd || isTest) return undefined;
+  try {
+    const target = require.resolve('pino-pretty');
+    return {
+      target,
+      options: {
+        colorize: true,
+        translateTime: 'SYS:standard',
+        ignore: 'pid,hostname',
+      },
+    };
+  } catch {
+    return undefined;
+  }
+}
 
 export const logger = pino({
   level: isTest ? 'silent' : isProd ? 'info' : 'debug',
@@ -20,15 +40,5 @@ export const logger = pino({
     ],
     censor: '[REDACTED]',
   },
-  transport:
-    !isProd && !isTest
-      ? {
-          target: 'pino-pretty',
-          options: {
-            colorize: true,
-            translateTime: 'SYS:standard',
-            ignore: 'pid,hostname',
-          },
-        }
-      : undefined,
+  transport: resolvePrettyTransport(),
 });
