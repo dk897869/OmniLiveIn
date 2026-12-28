@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #060818;
+  --surface: #10152d;
+  --primary: #7c3aed;
+  --secondary: #2563eb;
+  --accent: #ec4899;
+  --cyan: #00d4ff;
+  --orange: #ff9f43;
+  --text: #ffffff;
+  --muted: #a0a8c0;
+  --success: #22c55e;
+  --danger: #ef4444;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--background);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Custom dark scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #060818;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(124, 58, 237, 0.45);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 212, 255, 0.65);
+  }
+}
+
+@layer components {
+  .glass-panel {
+    background: rgba(16, 21, 45, 0.78);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(124, 58, 237, 0.25);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.42);
+  }
+
+  .glass-card-blue {
+    background: linear-gradient(145deg, rgba(16, 21, 45, 0.9), rgba(10, 18, 46, 0.85));
+    border: 1px solid rgba(0, 212, 255, 0.28);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+
+  .glass-card-purple {
+    background: linear-gradient(145deg, rgba(22, 17, 52, 0.9), rgba(12, 15, 38, 0.9));
+    border: 1px solid rgba(168, 85, 247, 0.42);
+    box-shadow: 0 0 36px rgba(124, 58, 237, 0.2), 0 16px 48px rgba(0, 0, 0, 0.5);
+  }
+
+  .omni-input {
+    @apply w-full rounded-xl bg-[#0a0f25]/90 border border-white/15 px-4 py-3 text-sm text-white placeholder:text-muted/70 outline-none transition focus:border-cyan focus:ring-2 focus:ring-cyan/25;
+  }
+
+  .btn-primary-gradient {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-cta-gradient px-5 py-3 text-sm font-semibold text-white shadow-neon-purple transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-blue-gradient {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-blue-gradient px-5 py-3 text-sm font-semibold text-white shadow-neon-blue transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-glass {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-white/5 border border-white/15 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-white/10 hover:border-white/25 active:scale-[0.98] disabled:opacity-50;
+  }
+
+  .nebula-bg {
+    background-color: #060818;
+    background-image:
+      radial-gradient(ellipse 55% 45% at 10% 10%, rgba(124, 58, 237, 0.22), transparent 65%),
+      radial-gradient(ellipse 50% 45% at 90% 12%, rgba(0, 212, 255, 0.16), transparent 60%),
+      radial-gradient(ellipse 55% 40% at 85% 92%, rgba(236, 72, 153, 0.18), transparent 65%),
+      radial-gradient(ellipse 45% 40% at 12% 88%, rgba(37, 99, 235, 0.16), transparent 60%);
+  }
+}
