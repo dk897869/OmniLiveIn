@@ -33,7 +33,7 @@ export const REPORT_REASONS = [
 ] as const;
 
 export const API_URL =
-  import.meta.env.VITE_API_URL || 'https://omnilivein-1.onrender.com/api/v1';
+  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:5000/api/v1' : '/api/v1');
 export const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL || 'https://omnilivein-1.onrender.com';
 export const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID || '';

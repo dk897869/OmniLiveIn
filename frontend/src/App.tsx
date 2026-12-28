@@ -61,12 +61,15 @@ const MaintenancePage = lazy(() =>
   import('./pages/home/ErrorPages').then((m) => ({ default: m.MaintenancePage }))
 );
 
+let bootRefreshStarted = false;
+
 export function App() {
   const dispatch = useAppDispatch();
   const [refreshSession] = useRefreshSessionMutation();
 
-  // Attempt silent HttpOnly cookie refresh on app load only when a session hint is present
+  // Attempt silent HttpOnly cookie refresh once on app load when a session hint is present
   useEffect(() => {
+    if (bootRefreshStarted) return;
     let hasSessionHint = false;
     try {
       hasSessionHint = localStorage.getItem('omni_has_session') === '1';
@@ -79,6 +82,7 @@ export function App() {
       return;
     }
 
+    bootRefreshStarted = true;
     refreshSession()
       .unwrap()
       .then((res) => {
