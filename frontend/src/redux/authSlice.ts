@@ -32,6 +32,11 @@ const authSlice = createSlice({
       state.user = action.payload.user;
       state.entitlements = action.payload.entitlements;
       state.initialized = true;
+      try {
+        localStorage.setItem('omni_has_session', '1');
+      } catch {
+        // Ignore storage errors (private browsing)
+      }
     },
     setAccessToken(state, action: PayloadAction<string>) {
       state.accessToken = action.payload;
@@ -67,6 +72,11 @@ const authSlice = createSlice({
       state.user = null;
       state.entitlements = null;
       state.initialized = true;
+      try {
+        localStorage.removeItem('omni_has_session');
+      } catch {
+        // Ignore storage errors
+      }
     },
     markInitialized(state) {
       state.initialized = true;

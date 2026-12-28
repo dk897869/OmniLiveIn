@@ -18,11 +18,25 @@ import { applyReferralCode, ensureReferralCode } from './referrals.service.js';
 export const REFRESH_COOKIE_NAME = 'omnilivein_rt';
 
 export function getRefreshCookieOptions(expiresAt: Date) {
+  const crossSiteHttps = isProd || Boolean(process.env.RENDER);
   return {
     httpOnly: true,
-    secure: isProd,
-    sameSite: isProd ? ('none' as const) : ('lax' as const),
+    secure: crossSiteHttps,
+    sameSite: crossSiteHttps ? ('none' as const) : ('lax' as const),
+    ...(crossSiteHttps ? { partitioned: true } : {}),
     expires: expiresAt,
+    path: '/api/v1/auth',
+    ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
+  };
+}
+
+export function getClearRefreshCookieOptions() {
+  const crossSiteHttps = isProd || Boolean(process.env.RENDER);
+  return {
+    httpOnly: true,
+    secure: crossSiteHttps,
+    sameSite: crossSiteHttps ? ('none' as const) : ('lax' as const),
+    ...(crossSiteHttps ? { partitioned: true } : {}),
     path: '/api/v1/auth',
     ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
   };

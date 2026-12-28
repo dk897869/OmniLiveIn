@@ -16,6 +16,7 @@ import {
   verifyEmailSchema,
 } from '../validators/auth.validator.js';
 import {
+  getClearRefreshCookieOptions,
   getRefreshCookieOptions,
   loginUser,
   loginWithGoogle,
@@ -162,7 +163,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const rawToken = req.cookies?.[REFRESH_COOKIE_NAME];
     await revokeRefreshToken(rawToken);
-    res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/v1/auth' });
+    res.clearCookie(REFRESH_COOKIE_NAME, getClearRefreshCookieOptions());
     sendSuccess(res, null, 'Logged out successfully');
   })
 );
@@ -264,7 +265,7 @@ router.delete(
     user.bio = '';
     await user.save();
     await RefreshToken.updateMany({ userId: user._id }, { $set: { isRevoked: true } });
-    res.clearCookie(REFRESH_COOKIE_NAME, { path: '/api/v1/auth' });
+    res.clearCookie(REFRESH_COOKIE_NAME, getClearRefreshCookieOptions());
     sendSuccess(res, null, 'Account deleted permanently');
   })
 );

@@ -65,8 +65,20 @@ export function App() {
   const dispatch = useAppDispatch();
   const [refreshSession] = useRefreshSessionMutation();
 
-  // Attempt silent HttpOnly cookie refresh on app load
+  // Attempt silent HttpOnly cookie refresh on app load only when a session hint is present
   useEffect(() => {
+    let hasSessionHint = false;
+    try {
+      hasSessionHint = localStorage.getItem('omni_has_session') === '1';
+    } catch {
+      hasSessionHint = false;
+    }
+
+    if (!hasSessionHint) {
+      dispatch(markInitialized());
+      return;
+    }
+
     refreshSession()
       .unwrap()
       .then((res) => {
