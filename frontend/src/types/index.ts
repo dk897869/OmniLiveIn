@@ -34,6 +34,10 @@ export interface UserProfile {
     totalVideoCalls: number;
     totalSeconds: number;
   };
+  coinBalance?: number;
+  referralCode?: string;
+  referralCount?: number;
+  checkInStreak?: number;
   createdAt: string;
 }
 

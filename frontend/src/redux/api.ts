@@ -78,6 +78,7 @@ export const omniApi = createApi({
     'Plans',
     'Subscription',
     'Payments',
+    'Coins',
     'History',
     'Blocks',
     'Notifications',
@@ -280,6 +281,7 @@ export const omniApi = createApi({
     createPaymentOrder: builder.mutation<
       ApiResponse<{
         paymentId: string;
+        orderId: string;
         razorpayOrderId: string;
         amountPaise: number;
         amountInr: number;
@@ -291,6 +293,30 @@ export const omniApi = createApi({
       { planSlug: 'weekly' | 'monthly' | 'quarterly'; idempotencyKey?: string }
     >({
       query: (body) => ({ url: '/payments/create-order', method: 'POST', body }),
+    }),
+    createPaymentIntent: builder.mutation<
+      ApiResponse<{
+        id: string;
+        orderId: string;
+        invoiceNumber: string;
+        planSlug: string;
+        planName: string;
+        amountInr: number;
+        method: 'upi_qr' | 'debit_card';
+        status: string;
+        upiUri: string;
+      }>,
+      { planSlug: 'weekly' | 'monthly' | 'quarterly'; method: 'upi_qr' | 'debit_card' }
+    >({
+      query: (body) => ({ url: '/payments/create-intent', method: 'POST', body }),
+      invalidatesTags: ['Payments'],
+    }),
+    markPaymentFailed: builder.mutation<
+      ApiResponse<{ id: string; orderId: string; status: string }>,
+      { orderId: string; reason?: string }
+    >({
+      query: (body) => ({ url: '/payments/mark-failed', method: 'POST', body }),
+      invalidatesTags: ['Payments'],
     }),
     verifyPayment: builder.mutation<
       ApiResponse<{
@@ -307,9 +333,11 @@ export const omniApi = createApi({
       ApiResponse<
         Array<{
           id: string;
+          orderId?: string;
           invoiceNumber: string;
           planName: string;
           amountInr: number;
+          coinsUsed?: number;
           status: string;
           method: string;
           razorpayOrderId: string;
@@ -320,6 +348,107 @@ export const omniApi = createApi({
     >({
       query: () => '/payments/history',
       providesTags: ['Payments'],
+    }),
+    // Coins & Rewards
+    getCoinSummary: builder.query<
+      ApiResponse<{
+        coinBalance: number;
+        welcomeBonusCoins: number;
+        genderFilterCoinCost: number;
+        referral: {
+          code: string;
+          count: number;
+          perFriendCoins: number;
+          milestoneTarget: number;
+          milestoneTotalCoins: number;
+          milestoneExtraCoins: number;
+          milestoneClaimed: boolean;
+          hasUsedReferral: boolean;
+        };
+        checkIn: {
+          streak: number;
+          claimedToday: boolean;
+          nextDay: number;
+          rewards: number[];
+        };
+        tasks: Array<{
+          id: string;
+          title: string;
+          description: string;
+          coins: number;
+          href: string;
+          completed: boolean;
+          claimed: boolean;
+          autoCredited: boolean;
+        }>;
+        transactions: Array<{
+          id: string;
+          type: string;
+          amount: number;
+          balanceAfter: number;
+          description: string;
+          createdAt: string;
+        }>;
+      }>,
+      void
+    >({
+      query: () => '/coins/summary',
+      providesTags: ['Coins'],
+    }),
+    claimCheckIn: builder.mutation<
+      ApiResponse<{ day: number; rewardCoins: number; coinBalance: number; checkInStreak: number }>,
+      void
+    >({
+      query: () => ({ url: '/coins/check-in', method: 'POST' }),
+      invalidatesTags: ['Coins', 'Profile'],
+    }),
+    applyReferral: builder.mutation<
+      ApiResponse<{ applied: boolean; referrerRewarded?: number; milestoneAwarded?: boolean }>,
+      { code: string }
+    >({
+      query: (body) => ({ url: '/coins/apply-referral', method: 'POST', body }),
+      invalidatesTags: ['Coins', 'Profile'],
+    }),
+    claimTask: builder.mutation<
+      ApiResponse<{ taskId: string; coinsEarned: number; coinBalance: number }>,
+      string
+    >({
+      query: (taskId) => ({ url: `/coins/tasks/${taskId}/claim`, method: 'POST' }),
+      invalidatesTags: ['Coins', 'Profile'],
+    }),
+    unlockGenderFilterWithCoins: builder.mutation<
+      ApiResponse<{ coinBalance: number; remainingGenderFilterMatches: number }>,
+      void
+    >({
+      query: () => ({ url: '/coins/unlock-gender-filter', method: 'POST' }),
+      invalidatesTags: ['Coins', 'Subscription', 'Dashboard', 'Profile'],
+    }),
+    redeemSubscriptionWithCoins: builder.mutation<
+      ApiResponse<{
+        coinBalance: number;
+        order: {
+          id: string;
+          orderId: string;
+          invoiceNumber: string;
+          planName: string;
+          amountInr: number;
+          coinsUsed: number;
+          method: string;
+          status: string;
+        };
+        subscription: {
+          id: string;
+          planSlug: string;
+          planName: string;
+          startDate: string;
+          endDate: string;
+          status: string;
+        };
+      }>,
+      { planSlug: 'weekly' | 'monthly' | 'quarterly' }
+    >({
+      query: (body) => ({ url: '/coins/redeem-subscription', method: 'POST', body }),
+      invalidatesTags: ['Coins', 'Subscription', 'Payments', 'Dashboard', 'Profile'],
     }),
     getInvoice: builder.query<ApiResponse<Record<string, unknown>>, string>({
       query: (id) => `/payments/${id}/invoice`,
@@ -473,8 +602,16 @@ export const {
   useGetMySubscriptionQuery,
   useGetPaymentConfigQuery,
   useCreatePaymentOrderMutation,
+  useCreatePaymentIntentMutation,
+  useMarkPaymentFailedMutation,
   useVerifyPaymentMutation,
   useGetPaymentHistoryQuery,
+  useGetCoinSummaryQuery,
+  useClaimCheckInMutation,
+  useApplyReferralMutation,
+  useClaimTaskMutation,
+  useUnlockGenderFilterWithCoinsMutation,
+  useRedeemSubscriptionWithCoinsMutation,
   useGetInvoiceQuery,
   useCreateReportMutation,
   useGetBlockedUsersQuery,

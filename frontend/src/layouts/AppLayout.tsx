@@ -2,6 +2,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   Bell,
   Clock,
+  Coins,
   Crown,
   Home,
   LogOut,
@@ -51,8 +52,10 @@ export function AppLayout() {
 
   const navItems = [
     { to: '/dashboard', label: 'Home', icon: Home },
+    { to: '/rewards', label: 'Coins & Rewards', icon: Coins },
     { to: '/history', label: 'History', icon: Clock },
     { to: '/pricing', label: 'Premium', icon: Crown },
+    { to: '/orders', label: 'Orders', icon: Shield },
     { to: '/profile', label: 'Profile', icon: User },
     { to: '/settings', label: 'Settings', icon: Settings },
   ];
@@ -171,6 +174,14 @@ export function AppLayout() {
           </div>
 
           <div className="flex items-center gap-2">
+            <Link
+              to="/rewards"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition"
+              title="Coins & Rewards"
+            >
+              <Coins className="w-3.5 h-3.5" />
+              <span>{user?.coinBalance ?? 0}</span>
+            </Link>
             <span className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-success/10 border border-success/30 text-[10px] font-semibold text-success">
               <span className="w-1.5 h-1.5 rounded-full bg-success" />
               {onlineUsers}

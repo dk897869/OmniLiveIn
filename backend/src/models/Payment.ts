@@ -8,11 +8,13 @@ export interface IPayment extends Document {
   planId: Types.ObjectId;
   planSlug: PlanSlug;
   planName: string;
+  orderId?: string;
   invoiceNumber: string;
   razorpayOrderId: string;
   razorpayPaymentId?: string;
   razorpaySignature?: string;
   amountPaise: number;
+  coinsUsed?: number;
   currency: 'INR';
   status: PaymentStatus;
   method?: string;
@@ -36,11 +38,13 @@ const paymentSchema = new Schema<IPayment>(
       required: true,
     },
     planName: { type: String, required: true },
+    orderId: { type: String, unique: true, sparse: true },
     invoiceNumber: { type: String, required: true, unique: true },
     razorpayOrderId: { type: String, required: true, unique: true },
     razorpayPaymentId: { type: String, sparse: true, unique: true },
     razorpaySignature: { type: String },
-    amountPaise: { type: Number, required: true, min: 100 },
+    amountPaise: { type: Number, required: true, min: 0 },
+    coinsUsed: { type: Number, default: 0, min: 0 },
     currency: { type: String, enum: ['INR'], default: 'INR' },
     status: {
       type: String,

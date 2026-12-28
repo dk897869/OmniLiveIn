@@ -17,6 +17,12 @@ function generateInvoiceNumber(): string {
   return `OLI-${datePart}-${rand}`;
 }
 
+function generateOrderId(): string {
+  const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return `ORD-${datePart}-${rand}`;
+}
+
 export async function createPaymentOrder(params: {
   userId: string;
   planSlug: 'weekly' | 'monthly' | 'quarterly';
@@ -39,6 +45,7 @@ export async function createPaymentOrder(params: {
     if (existing) {
       return {
         paymentId: existing._id.toString(),
+        orderId: existing.orderId || existing.invoiceNumber,
         razorpayOrderId: existing.razorpayOrderId,
         amountPaise: existing.amountPaise,
         amountInr: existing.amountPaise / 100,
@@ -62,14 +69,16 @@ export async function createPaymentOrder(params: {
     throw new AppError('Selected subscription plan is not available', 404, 'PLAN_NOT_FOUND');
   }
 
+  const orderId = generateOrderId();
   const invoiceNumber = generateInvoiceNumber();
   const order = await razorpay.orders.create({
     amount: plan.amountPaise,
     currency: 'INR',
-    receipt: invoiceNumber,
+    receipt: orderId,
     notes: {
       userId: params.userId,
       planSlug: plan.slug,
+      orderId,
       invoiceNumber,
     },
   });
@@ -79,6 +88,7 @@ export async function createPaymentOrder(params: {
     planId: plan._id,
     planSlug: plan.slug,
     planName: plan.name,
+    orderId,
     invoiceNumber,
     razorpayOrderId: order.id,
     amountPaise: plan.amountPaise,
@@ -89,6 +99,7 @@ export async function createPaymentOrder(params: {
 
   return {
     paymentId: payment._id.toString(),
+    orderId,
     razorpayOrderId: order.id,
     amountPaise: plan.amountPaise,
     amountInr: plan.priceInr,

@@ -13,6 +13,7 @@ import { generateNumericOtp, generateRandomToken, sha256 } from '../utils/crypto
 import { getRefreshTokenExpiryDate, signAccessToken } from '../utils/jwt.js';
 import { sendPasswordResetEmail, sendVerificationEmail } from './email.service.js';
 import { getConfiguredTrialQuota, getTrialStatus } from './subscription.service.js';
+import { applyReferralCode, awardWelcomeBonus } from './coins.service.js';
 
 export const REFRESH_COOKIE_NAME = 'omnilivein_rt';
 
@@ -50,6 +51,10 @@ export function sanitizeUser(user: IUser) {
     notificationsEnabled: user.notificationsEnabled,
     privacySettings: user.privacySettings,
     stats: user.stats,
+    coinBalance: user.coinBalance ?? 0,
+    referralCode: user.referralCode || '',
+    referralCount: user.referralCount ?? 0,
+    checkInStreak: user.checkInStreak ?? 0,
     createdAt: user.createdAt,
   };
 }
@@ -95,6 +100,7 @@ export async function registerUser(
     country: string;
     ageConfirmed: boolean;
     guidelinesAccepted: boolean;
+    referralCode?: string;
     rememberMe?: boolean;
   },
   meta: { userAgent?: string; ipAddress?: string }
@@ -149,6 +155,16 @@ export async function registerUser(
     matches: [],
   });
 
+  // Credit 50-coin first-time joining bonus atomically
+  await awardWelcomeBonus(user._id);
+
+  // Apply referral code if supplied (awards 50 coins to referrer, +250 bonus at 10 friends = 750 total)
+  if (input.referralCode?.trim()) {
+    await applyReferralCode(user._id, input.referralCode).catch(() => undefined);
+  }
+
+  const freshUser = (await User.findById(user._id)) ?? user;
+
   const rawToken = generateRandomToken(32);
   const otp = generateNumericOtp(6);
   await EmailVerificationToken.create({
@@ -159,7 +175,7 @@ export async function registerUser(
   });
 
   const emailResult = await sendVerificationEmail(user.email, user.fullName, rawToken, otp);
-  const session = await issueSessionTokens(user, {
+  const session = await issueSessionTokens(freshUser, {
     rememberMe: input.rememberMe,
     userAgent: meta.userAgent,
     ipAddress: meta.ipAddress,
@@ -167,7 +183,7 @@ export async function registerUser(
   const entitlements = await getTrialStatus(user._id);
 
   return {
-    user: sanitizeUser(user),
+    user: sanitizeUser(freshUser),
     entitlements,
     session,
     verificationEmailMode: emailResult.mode,
@@ -280,6 +296,8 @@ export async function loginWithGoogle(
       quotaLimit,
       matches: [],
     });
+
+    await awardWelcomeBonus(user._id);
   } else {
     if (user.status === 'deleted') {
       throw new AppError('This account has been deleted', 403, 'ACCOUNT_DELETED');

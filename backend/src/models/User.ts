@@ -39,6 +39,13 @@ export interface IUser extends Document {
     totalVideoCalls: number;
     totalSeconds: number;
   };
+  coinBalance: number;
+  referralCode?: string;
+  referredBy?: mongoose.Types.ObjectId;
+  referralCount: number;
+  referralMilestone10Claimed: boolean;
+  checkInStreak: number;
+  lastCheckInDate?: string;
   lastSeenAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -113,6 +120,13 @@ const userSchema = new Schema<IUser>(
       totalVideoCalls: { type: Number, default: 0 },
       totalSeconds: { type: Number, default: 0 },
     },
+    coinBalance: { type: Number, default: 0, min: 0 },
+    referralCode: { type: String, unique: true, sparse: true, uppercase: true, trim: true },
+    referredBy: { type: Schema.Types.ObjectId, ref: 'User', index: true },
+    referralCount: { type: Number, default: 0, min: 0 },
+    referralMilestone10Claimed: { type: Boolean, default: false },
+    checkInStreak: { type: Number, default: 0, min: 0, max: 7 },
+    lastCheckInDate: { type: String },
     lastSeenAt: { type: Date, default: Date.now },
   },
   { timestamps: true }

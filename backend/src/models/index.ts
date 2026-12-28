@@ -16,3 +16,4 @@ export { AdminAuditLog } from './AdminAuditLog.js';
 export { AppSettings } from './AppSettings.js';
 export { EmailVerificationToken } from './EmailVerificationToken.js';
 export { PasswordResetToken } from './PasswordResetToken.js';
+export { CoinTransaction } from './CoinTransaction.js';

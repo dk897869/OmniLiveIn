@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -32,6 +32,7 @@ const schema = z
     dateOfBirth: z.string().min(1, 'Date of birth is required'),
     gender: z.enum(['male', 'female', 'other', 'prefer_not_to_say']),
     country: z.string().min(2),
+    referralCode: z.string().trim().max(20).optional(),
     ageConfirmed: z.boolean().refine((v) => v, 'Confirm you are 18 years or older'),
     guidelinesAccepted: z.boolean().refine((v) => v, 'Accept community guidelines & terms'),
   })
@@ -43,6 +44,8 @@ const schema = z
 type FormData = z.infer<typeof schema>;
 
 export default function SignupPage() {
+  const [searchParams] = useSearchParams();
+  const refFromUrl = (searchParams.get('ref') || '').toUpperCase();
   const [showPwd, setShowPwd] = useState(false);
   const [signup, { isLoading }] = useSignupMutation();
   const dispatch = useAppDispatch();
@@ -57,6 +60,7 @@ export default function SignupPage() {
     defaultValues: {
       country: 'IN',
       gender: 'male',
+      referralCode: refFromUrl,
       ageConfirmed: false,
       guidelinesAccepted: false,
     },
@@ -180,6 +184,14 @@ export default function SignupPage() {
               </option>
             ))}
           </select>
+        </div>
+
+        <div>
+          <input
+            placeholder="Referral code (optional) • You get 50 free joining coins!"
+            {...register('referralCode')}
+            className="omni-input py-2 text-xs font-mono uppercase"
+          />
         </div>
 
         <div className="space-y-1.5 pt-1 text-[11px] text-muted">

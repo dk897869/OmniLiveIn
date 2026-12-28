@@ -30,6 +30,7 @@ export const signupSchema = z
     guidelinesAccepted: z.literal(true, {
       errorMap: () => ({ message: 'You must accept the community guidelines and terms' }),
     }),
+    referralCode: z.string().trim().max(20).optional(),
     rememberMe: z.boolean().optional().default(true),
   })
   .refine((data) => data.password === data.confirmPassword, {
