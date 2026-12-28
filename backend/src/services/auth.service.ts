@@ -13,7 +13,7 @@ import { generateNumericOtp, generateRandomToken, sha256 } from '../utils/crypto
 import { getRefreshTokenExpiryDate, signAccessToken } from '../utils/jwt.js';
 import { sendPasswordResetEmail, sendVerificationEmail } from './email.service.js';
 import { getConfiguredTrialQuota, getTrialStatus } from './subscription.service.js';
-import { applyReferralCode, awardWelcomeBonus } from './coins.service.js';
+import { applyReferralCode, ensureReferralCode } from './referrals.service.js';
 
 export const REFRESH_COOKIE_NAME = 'omnilivein_rt';
 
@@ -29,6 +29,7 @@ export function getRefreshCookieOptions(expiresAt: Date) {
 }
 
 export function sanitizeUser(user: IUser) {
+  const unusedPasses = (user.freeGenderPasses ?? []).filter((p) => !p.used);
   return {
     id: user._id.toString(),
     fullName: user.fullName,
@@ -51,10 +52,9 @@ export function sanitizeUser(user: IUser) {
     notificationsEnabled: user.notificationsEnabled,
     privacySettings: user.privacySettings,
     stats: user.stats,
-    coinBalance: user.coinBalance ?? 0,
     referralCode: user.referralCode || '',
     referralCount: user.referralCount ?? 0,
-    checkInStreak: user.checkInStreak ?? 0,
+    referralPassCount: unusedPasses.length,
     createdAt: user.createdAt,
   };
 }
@@ -155,10 +155,10 @@ export async function registerUser(
     matches: [],
   });
 
-  // Credit 50-coin first-time joining bonus atomically
-  await awardWelcomeBonus(user._id);
+  // Ensure every user gets a unique shareable referral code
+  await ensureReferralCode(user._id);
 
-  // Apply referral code if supplied (awards 50 coins to referrer, +250 bonus at 10 friends = 750 total)
+  // Apply referral code if supplied (grants 1 Male 1-min + 1 Female 1-min pass; 3 friends = +5 min pass)
   if (input.referralCode?.trim()) {
     await applyReferralCode(user._id, input.referralCode).catch(() => undefined);
   }
@@ -297,7 +297,7 @@ export async function loginWithGoogle(
       matches: [],
     });
 
-    await awardWelcomeBonus(user._id);
+    await ensureReferralCode(user._id);
   } else {
     if (user.status === 'deleted') {
       throw new AppError('This account has been deleted', 403, 'ACCOUNT_DELETED');

@@ -59,8 +59,8 @@ export interface JoinMatchResult {
   code?: string;
   message?: string;
   match?: ActiveMatch;
-  trialA?: { used: number; limit: number; remaining: number; deducted: boolean };
-  trialB?: { used: number; limit: number; remaining: number; deducted: boolean };
+  trialA?: { used: number; limit: number; remaining: number; deducted: boolean; passTimeLimitSeconds?: number };
+  trialB?: { used: number; limit: number; remaining: number; deducted: boolean; passTimeLimitSeconds?: number };
   entitlements?: unknown;
 }
 
@@ -75,13 +75,13 @@ export async function joinMatchmaking(entry: QueueEntry): Promise<JoinMatchResul
     };
   }
 
-  // Enforce backend eligibility (random is ALWAYS free; gender filter checks premium or trial > 0)
+  // Enforce backend eligibility (random is ALWAYS free; gender filter checks premium, trial > 0, or referral pass)
   const eligibility = await checkMatchmakingEligibility(entry.userId, entry.preference);
   if (!eligibility.allowed) {
     return {
       status: 'error',
       code: eligibility.reason ?? 'TRIAL_EXHAUSTED',
-      message: 'Free trial completed – Upgrade to Premium to use gender filters.',
+      message: 'Free trial completed – Upgrade to Premium or refer friends for free video call passes.',
       entitlements: eligibility.status,
     };
   }
@@ -123,14 +123,14 @@ export async function joinMatchmaking(entry: QueueEntry): Promise<JoinMatchResul
       let reservedA = false;
       let reservedB = false;
 
-      // Atomically deduct gender-filter trial ONLY at match establishment
+      // Atomically deduct gender-filter trial (or referral pass) ONLY at match establishment
       if (entry.preference !== 'random') {
         const resA = await atomicDeductGenderTrial(entry.userId, sessionId, entry.preference);
         if (!resA.success) {
           return {
             status: 'error',
             code: 'TRIAL_EXHAUSTED',
-            message: 'Free trial completed – Upgrade to Premium to use gender filters.',
+            message: 'Free trial completed – Upgrade to Premium or refer friends for free video call passes.',
           };
         }
         reservedA = resA.deducted;
@@ -139,6 +139,7 @@ export async function joinMatchmaking(entry: QueueEntry): Promise<JoinMatchResul
           limit: resA.limit,
           remaining: resA.remaining,
           deducted: resA.deducted,
+          ...(resA.passTimeLimitSeconds ? { passTimeLimitSeconds: resA.passTimeLimitSeconds } : {}),
         };
       }
 
@@ -162,6 +163,7 @@ export async function joinMatchmaking(entry: QueueEntry): Promise<JoinMatchResul
           limit: resB.limit,
           remaining: resB.remaining,
           deducted: resB.deducted,
+          ...(resB.passTimeLimitSeconds ? { passTimeLimitSeconds: resB.passTimeLimitSeconds } : {}),
         };
       }
 

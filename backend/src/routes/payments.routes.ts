@@ -11,7 +11,7 @@ import {
   processRazorpayWebhook,
   verifyCheckoutPayment,
 } from '../services/payment.service.js';
-import { generateInvoiceNumber, generateOrderId } from '../services/coins.service.js';
+import { generateInvoiceNumber, generateOrderId } from '../services/referrals.service.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { AppError } from '../utils/AppError.js';
@@ -99,7 +99,6 @@ router.post(
       invoiceNumber,
       razorpayOrderId: orderId,
       amountPaise: plan.amountPaise,
-      coinsUsed: 0,
       currency: 'INR',
       status: 'pending',
       method: req.body.method,
@@ -200,7 +199,6 @@ router.get(
         planSlug: p.planSlug,
         planName: p.planName,
         amountInr: p.amountPaise / 100,
-        coinsUsed: p.coinsUsed ?? 0,
         currency: p.currency,
         status: p.status,
         method: p.method || '—',
@@ -232,7 +230,6 @@ router.get(
       planName: payment.planName,
       planSlug: payment.planSlug,
       amountInr: payment.amountPaise / 100,
-      coinsUsed: payment.coinsUsed ?? 0,
       currency: payment.currency,
       status: payment.status,
       method: payment.method || 'Razorpay',

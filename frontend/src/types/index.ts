@@ -34,10 +34,9 @@ export interface UserProfile {
     totalVideoCalls: number;
     totalSeconds: number;
   };
-  coinBalance?: number;
   referralCode?: string;
   referralCount?: number;
-  checkInStreak?: number;
+  referralPassCount?: number;
   createdAt: string;
 }
 
@@ -99,6 +98,7 @@ export interface ActiveMatchState {
     isOnline: boolean;
   };
   isInitiator: boolean;
+  passTimeLimitSeconds?: number;
 }
 
 export interface ApiResponse<T> {

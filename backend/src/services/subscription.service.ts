@@ -5,6 +5,10 @@ import { SubscriptionPlan } from '../models/SubscriptionPlan.js';
 import { TrialUsage } from '../models/TrialUsage.js';
 import { computeSubscriptionEndDate } from '../config/plans.js';
 import { emitSubscriptionUpdated, createNotification } from './notification.service.js';
+import {
+  consumeReferralPass,
+  findAvailableReferralPass,
+} from './referrals.service.js';
 
 export async function getConfiguredTrialQuota(): Promise<number> {
   const settings = await AppSettings.findOne({ key: 'global' })
@@ -111,6 +115,16 @@ export async function checkMatchmakingEligibility(
   if (status.trial.remaining > 0) {
     return { allowed: true, requiresTrialDeduction: true, status };
   }
+  const pass = await findAvailableReferralPass(userId, preference);
+  if (pass) {
+    return {
+      allowed: true,
+      requiresTrialDeduction: true,
+      usingReferralPass: true,
+      passTimeLimitSeconds: pass.durationSeconds,
+      status,
+    };
+  }
   return {
     allowed: false,
     requiresTrialDeduction: false,
@@ -120,9 +134,8 @@ export async function checkMatchmakingEligibility(
 }
 
 /**
- * Atomically deducts 1 gender-filter trial match ONLY when a match is actually established.
- * Uses a conditional MongoDB update (`usedCount < quotaLimit` and `matches.sessionId != sessionId`)
- * so concurrent requests can NEVER bypass the quota or double-deduct for the same session.
+ * Atomically deducts 1 gender-filter trial match (or consumes 1 referral video pass if trials exhausted)
+ * ONLY when a match is actually established.
  */
 export async function atomicDeductGenderTrial(
   userId: string,
@@ -134,6 +147,7 @@ export async function atomicDeductGenderTrial(
   limit: number;
   remaining: number;
   deducted: boolean;
+  passTimeLimitSeconds?: number;
 }> {
   const activeSub = await getActiveSubscription(userId);
   if (activeSub && activeSub.planSlug !== 'free') {
@@ -180,6 +194,22 @@ export async function atomicDeductGenderTrial(
   );
 
   if (!updated) {
+    // Fallback: consume an unused referral free video pass (1 min or 5 min) if available!
+    const pass = await consumeReferralPass(userId, sessionId, preference);
+    if (pass.consumed) {
+      const latest = await TrialUsage.findOne({ userId }).lean();
+      const used = latest?.usedCount ?? trial.usedCount;
+      const limit = latest?.quotaLimit ?? trial.quotaLimit;
+      return {
+        success: true,
+        used,
+        limit,
+        remaining: Math.max(0, limit - used),
+        deducted: false,
+        passTimeLimitSeconds: pass.durationSeconds,
+      };
+    }
+
     const latest = await TrialUsage.findOne({ userId }).lean();
     const used = latest?.usedCount ?? trial.usedCount;
     const limit = latest?.quotaLimit ?? trial.quotaLimit;

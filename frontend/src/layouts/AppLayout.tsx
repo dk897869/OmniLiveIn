@@ -2,8 +2,8 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import {
   Bell,
   Clock,
-  Coins,
   Crown,
+  Gift,
   Home,
   LogOut,
   MessageCircle,
@@ -52,7 +52,7 @@ export function AppLayout() {
 
   const navItems = [
     { to: '/dashboard', label: 'Home', icon: Home },
-    { to: '/rewards', label: 'Coins & Rewards', icon: Coins },
+    { to: '/referrals', label: 'Refer & Earn', icon: Gift },
     { to: '/history', label: 'History', icon: Clock },
     { to: '/pricing', label: 'Premium', icon: Crown },
     { to: '/orders', label: 'Orders', icon: Shield },
@@ -175,12 +175,13 @@ export function AppLayout() {
 
           <div className="flex items-center gap-2">
             <Link
-              to="/rewards"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-xs font-bold text-amber-300 hover:bg-amber-500/25 transition"
-              title="Coins & Rewards"
+              to="/referrals"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent/15 border border-accent/40 text-xs font-bold text-pink-200 hover:bg-accent/25 transition"
+              title="Refer friends for free video call passes"
             >
-              <Coins className="w-3.5 h-3.5" />
-              <span>{user?.coinBalance ?? 0}</span>
+              <Gift className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Passes:</span>
+              <span>{user?.referralPassCount ?? 0}</span>
             </Link>
             <span className="lg:hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-success/10 border border-success/30 text-[10px] font-semibold text-success">
               <span className="w-1.5 h-1.5 rounded-full bg-success" />

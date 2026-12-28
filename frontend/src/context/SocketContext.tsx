@@ -88,7 +88,13 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
     const onFound = (
       payload: ActiveMatchState & {
-        trial?: { used: number; limit: number; remaining: number; deducted: boolean };
+        trial?: {
+          used: number;
+          limit: number;
+          remaining: number;
+          deducted: boolean;
+          passTimeLimitSeconds?: number;
+        };
       }
     ) => {
       dispatch(
@@ -98,11 +104,14 @@ export function SocketProvider({ children }: { children: ReactNode }) {
           preference: payload.preference,
           partner: payload.partner,
           isInitiator: payload.isInitiator,
+          ...(payload.trial?.passTimeLimitSeconds
+            ? { passTimeLimitSeconds: payload.trial.passTimeLimitSeconds }
+            : {}),
         })
       );
       if (payload.trial) {
         dispatch(updateTrialCounter(payload.trial));
-        dispatch(omniApi.util.invalidateTags(['Dashboard', 'Subscription']));
+        dispatch(omniApi.util.invalidateTags(['Dashboard', 'Subscription', 'Referrals']));
       }
       navigate(payload.mode === 'video' ? `/video/${payload.sessionId}` : `/chat/${payload.sessionId}`);
     };

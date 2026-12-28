@@ -16,8 +16,6 @@ function formatMethod(method: string): string {
       return 'UPI QR Code';
     case 'debit_card':
       return 'Debit Card';
-    case 'coins':
-      return 'OmniLiveIn Coins';
     default:
       return method || 'Razorpay';
   }
@@ -47,7 +45,6 @@ export function PaymentSuccessPage() {
         invoiceNumber: string;
         planName: string;
         amountInr: number;
-        coinsUsed?: number;
         method?: string;
       };
       subscription?: { endDate: string; planName: string };
@@ -188,7 +185,7 @@ export function PaymentHistoryPage() {
         <div>
           <h1 className="text-2xl font-extrabold">Order History</h1>
           <p className="text-xs text-muted mt-0.5">
-            Track every UPI QR, Debit Card, and Coin order with its unique Order ID
+            Track every UPI QR and Debit Card order with its unique Order ID
           </p>
         </div>
         <Link to="/pricing" className="btn-primary-gradient py-2 px-3.5 text-xs shrink-0">
@@ -212,9 +209,7 @@ export function PaymentHistoryPage() {
               </div>
               <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
                 <div className="text-left sm:text-right">
-                  <p className="font-bold text-white">
-                    {p.method === 'coins' ? `${p.coinsUsed || p.amountInr} Coins` : formatInr(p.amountInr)}
-                  </p>
+                  <p className="font-bold text-white">{formatInr(p.amountInr)}</p>
                   <p
                     className={`text-[11px] capitalize font-semibold ${
                       p.status === 'captured'
@@ -238,7 +233,7 @@ export function PaymentHistoryPage() {
         <EmptyState
           icon={<FileText className="w-7 h-7" />}
           title="No orders yet"
-          description="Your UPI QR, Debit Card, and Coin orders with Order IDs will appear here."
+          description="Your UPI QR and Debit Card orders with Order IDs will appear here."
         />
       )}
     </div>
@@ -289,12 +284,7 @@ export function InvoiceDetailPage() {
             ['Order ID', String(inv.orderId || inv.razorpayOrderId)],
             ['Invoice #', String(inv.invoiceNumber)],
             ['Plan', String(inv.planName)],
-            [
-              'Amount',
-              inv.method === 'coins'
-                ? `${Number(inv.coinsUsed ?? inv.amountInr ?? 0)} Coins`
-                : formatInr(Number(inv.amountInr ?? 0)),
-            ],
+            ['Amount', formatInr(Number(inv.amountInr ?? 0))],
             ['Payment Method', formatMethod(String(inv.method || 'Razorpay'))],
             ['Payment Ref', String(inv.razorpayPaymentId || '—')],
             ['Auto-Renew', 'Off'],

@@ -39,13 +39,20 @@ export interface IUser extends Document {
     totalVideoCalls: number;
     totalSeconds: number;
   };
-  coinBalance: number;
   referralCode?: string;
   referredBy?: mongoose.Types.ObjectId;
   referralCount: number;
-  referralMilestone10Claimed: boolean;
-  checkInStreak: number;
-  lastCheckInDate?: string;
+  referralMilestone3Claimed: boolean;
+  freeGenderPasses: Array<{
+    passId: string;
+    preference: 'only_girls' | 'only_boys' | 'any';
+    durationSeconds: number;
+    source: 'referral_1' | 'referral_3';
+    used: boolean;
+    sessionId?: string;
+    usedAt?: Date;
+    createdAt: Date;
+  }>;
   lastSeenAt: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -120,13 +127,22 @@ const userSchema = new Schema<IUser>(
       totalVideoCalls: { type: Number, default: 0 },
       totalSeconds: { type: Number, default: 0 },
     },
-    coinBalance: { type: Number, default: 0, min: 0 },
     referralCode: { type: String, unique: true, sparse: true, uppercase: true, trim: true },
     referredBy: { type: Schema.Types.ObjectId, ref: 'User', index: true },
     referralCount: { type: Number, default: 0, min: 0 },
-    referralMilestone10Claimed: { type: Boolean, default: false },
-    checkInStreak: { type: Number, default: 0, min: 0, max: 7 },
-    lastCheckInDate: { type: String },
+    referralMilestone3Claimed: { type: Boolean, default: false },
+    freeGenderPasses: [
+      {
+        passId: { type: String, required: true },
+        preference: { type: String, enum: ['only_girls', 'only_boys', 'any'], required: true },
+        durationSeconds: { type: Number, required: true, min: 1 },
+        source: { type: String, enum: ['referral_1', 'referral_3'], required: true },
+        used: { type: Boolean, default: false },
+        sessionId: { type: String },
+        usedAt: { type: Date },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
     lastSeenAt: { type: Date, default: Date.now },
   },
   { timestamps: true }

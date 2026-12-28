@@ -46,7 +46,7 @@ const InvoiceDetailPage = lazy(() =>
   import('./pages/payment/PaymentStatusPages').then((m) => ({ default: m.InvoiceDetailPage }))
 );
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'));
-const RewardsPage = lazy(() => import('./pages/rewards/RewardsPage'));
+const ReferralsPage = lazy(() => import('./pages/referrals/ReferralsPage'));
 const SettingsPage = lazy(() => import('./pages/settings/SettingsPage'));
 const NotificationsPage = lazy(() => import('./pages/settings/NotificationsPage'));
 const SupportPage = lazy(() => import('./pages/support/SupportPage'));
@@ -120,7 +120,7 @@ export function App() {
                 <Route path="/payment/pending" element={<PaymentPendingPage />} />
                 <Route path="/payments/history" element={<PaymentHistoryPage />} />
                 <Route path="/orders" element={<PaymentHistoryPage />} />
-                <Route path="/rewards" element={<RewardsPage />} />
+                <Route path="/referrals" element={<ReferralsPage />} />
                 <Route path="/invoices/:paymentId" element={<InvoiceDetailPage />} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/profile/edit" element={<ProfilePage />} />

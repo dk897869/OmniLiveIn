@@ -13,7 +13,7 @@ import notificationsRoutes from './notifications.routes.js';
 import supportRoutes from './support.routes.js';
 import adminRoutes from './admin.routes.js';
 import healthRoutes from './health.routes.js';
-import coinsRoutes from './coins.routes.js';
+import referralsRoutes from './referrals.routes.js';
 
 const router = Router();
 
@@ -26,7 +26,7 @@ router.use('/chat', chatRoutes);
 router.use('/plans', plansRoutes);
 router.use('/subscriptions', subscriptionsRoutes);
 router.use('/payments', paymentsRoutes);
-router.use('/coins', coinsRoutes);
+router.use('/referrals', referralsRoutes);
 router.use('/reports', reportsRoutes);
 router.use('/blocks', blocksRoutes);
 router.use('/notifications', notificationsRoutes);

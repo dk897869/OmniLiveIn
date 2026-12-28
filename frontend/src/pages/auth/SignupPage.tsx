@@ -188,7 +188,7 @@ export default function SignupPage() {
 
         <div>
           <input
-            placeholder="Referral code (optional) • You get 50 free joining coins!"
+            placeholder="Referral code (optional) • Unlocks free video call passes for your friend"
             {...register('referralCode')}
             className="omni-input py-2 text-xs font-mono uppercase"
           />

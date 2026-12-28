@@ -23,7 +23,7 @@ import toast from 'react-hot-toast';
 import { useWebRTC } from '../../hooks/useWebRTC';
 import { useSocket } from '../../context/SocketContext';
 import { useAppDispatch, useAppSelector } from '../../redux/store';
-import { resetMatch } from '../../redux/chatSlice';
+import { resetMatch, setUpgradeModalOpen } from '../../redux/chatSlice';
 import { ReportModal } from '../../components/ReportModal';
 import { formatDuration } from '../../utils/format';
 
@@ -108,11 +108,29 @@ export default function VideoCallPage() {
     }
   }, [remoteStream]);
 
+  const passLimit = activeMatch?.passTimeLimitSeconds;
+  const passEndedRef = useRef(false);
+
   useEffect(() => {
     if (status !== 'matched') return;
+    setSeconds(0);
+    passEndedRef.current = false;
     const t = setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => clearInterval(t);
-  }, [status]);
+  }, [status, sessionId]);
+
+  useEffect(() => {
+    if (!passLimit || status !== 'matched' || passEndedRef.current) return;
+    if (seconds >= passLimit) {
+      passEndedRef.current = true;
+      cleanup();
+      leaveMatch(sessionId);
+      dispatch(resetMatch());
+      dispatch(setUpgradeModalOpen(true));
+      toast('Free referral video pass ended — upgrade or refer more friends!');
+      navigate('/dashboard');
+    }
+  }, [passLimit, status, seconds, cleanup, leaveMatch, sessionId, dispatch, navigate]);
 
   const handleEnd = () => {
     cleanup();
@@ -403,10 +421,27 @@ export default function VideoCallPage() {
 
       {/* Call Timer Pill (matches reference #5) */}
       <div className="flex justify-center">
-        <span className="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-surface/90 border border-white/15 font-mono text-sm font-semibold text-white">
-          <span className="w-2.5 h-2.5 rounded-full bg-success" />
-          {formatDuration(seconds)}
-        </span>
+        {passLimit ? (
+          <span
+            className={`inline-flex items-center gap-2 px-5 py-1.5 rounded-full border font-mono text-sm font-semibold ${
+              passLimit - seconds <= 15
+                ? 'bg-danger/20 border-danger/50 text-red-200'
+                : 'bg-accent/15 border-accent/40 text-pink-100'
+            }`}
+          >
+            <span
+              className={`w-2.5 h-2.5 rounded-full animate-pulse ${
+                passLimit - seconds <= 15 ? 'bg-danger' : 'bg-accent'
+              }`}
+            />
+            Free Pass • {formatDuration(Math.max(0, passLimit - seconds))} left
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-2 px-5 py-1.5 rounded-full bg-surface/90 border border-white/15 font-mono text-sm font-semibold text-white">
+            <span className="w-2.5 h-2.5 rounded-full bg-success" />
+            {formatDuration(seconds)}
+          </span>
+        )}
       </div>
 
       {/* Circular Controls Row (matches reference #5) */}
