@@ -61,9 +61,16 @@ export const hasSmtp = Boolean(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS);
 export const hasTurn = Boolean(env.TURN_URL && env.TURN_SHARED_SECRET);
 export const hasRedis = Boolean(env.REDIS_URL);
 
-export const allowedOrigins = env.CLIENT_URL.split(',')
-  .map((o) => o.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
+const DEPLOYED_FRONTEND_ORIGINS = ['https://lambent-kitten-6e80c9.netlify.app'];
+
+export const allowedOrigins = Array.from(
+  new Set([
+    ...env.CLIENT_URL.split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter(Boolean),
+    ...DEPLOYED_FRONTEND_ORIGINS,
+  ])
+);
 
 function originPatternMatches(origin: string, pattern: string): boolean {
   if (pattern === origin) return true;
