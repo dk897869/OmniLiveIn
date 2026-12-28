@@ -32,9 +32,10 @@ export const REPORT_REASONS = [
   { value: 'other', label: 'Other' },
 ] as const;
 
-export const API_URL = import.meta.env.VITE_API_URL || '/api/v1';
+export const API_URL =
+  import.meta.env.VITE_API_URL || 'https://omnilivein-1.onrender.com/api/v1';
 export const SOCKET_URL =
-  import.meta.env.VITE_SOCKET_URL || (typeof window !== 'undefined' ? window.location.origin : '');
+  import.meta.env.VITE_SOCKET_URL || 'https://omnilivein-1.onrender.com';
 export const RAZORPAY_KEY_ID = import.meta.env.VITE_RAZORPAY_KEY_ID || '';
 export const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 

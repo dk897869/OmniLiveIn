@@ -20,7 +20,7 @@ export function getRefreshCookieOptions(expiresAt: Date) {
   return {
     httpOnly: true,
     secure: isProd,
-    sameSite: isProd ? ('strict' as const) : ('lax' as const),
+    sameSite: isProd ? ('none' as const) : ('lax' as const),
     expires: expiresAt,
     path: '/api/v1/auth',
     ...(env.COOKIE_DOMAIN ? { domain: env.COOKIE_DOMAIN } : {}),
