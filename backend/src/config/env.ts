@@ -21,8 +21,9 @@ const envSchema = z.object({
     .default('dev_only_refresh_secret_change_in_production_2026'),
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_DAYS: z.coerce.number().int().min(1).max(90).default(30),
-  GOOGLE_CLIENT_ID: z.string().optional().default(''),
-  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
+  GOOGLE_CLIENT_ID: z.string().optional().default('').transform((v) => v.trim()),
+  VITE_GOOGLE_CLIENT_ID: z.string().optional().default('').transform((v) => v.trim()),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default('').transform((v) => v.trim()),
   RAZORPAY_KEY_ID: z.string().optional().default(''),
   RAZORPAY_KEY_SECRET: z.string().optional().default(''),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional().default(''),
@@ -51,7 +52,10 @@ if (!parsed.success) {
   throw new Error('Environment validation failed');
 }
 
-export const env = parsed.data;
+export const env = {
+  ...parsed.data,
+  GOOGLE_CLIENT_ID: parsed.data.GOOGLE_CLIENT_ID || parsed.data.VITE_GOOGLE_CLIENT_ID,
+};
 
 export const isProd = env.NODE_ENV === 'production';
 export const isTest = env.NODE_ENV === 'test';

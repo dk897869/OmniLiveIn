@@ -255,7 +255,7 @@ export async function loginWithGoogle(
 ) {
   if (!hasGoogleOAuth) {
     throw new AppError(
-      'Google OAuth is not configured on the server. Set GOOGLE_CLIENT_ID in backend/.env.',
+      'Google OAuth is not configured on the server. Set GOOGLE_CLIENT_ID in Render/server Environment variables (not .env.example).',
       503,
       'OAUTH_NOT_CONFIGURED'
     );
