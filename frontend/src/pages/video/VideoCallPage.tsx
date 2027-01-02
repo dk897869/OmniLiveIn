@@ -55,6 +55,7 @@ export default function VideoCallPage() {
   const {
     localStream,
     remoteStream,
+    hasRemoteVideo,
     micMuted,
     cameraOff,
     quality,
@@ -97,16 +98,20 @@ export default function VideoCallPage() {
   }, [reportOpen, status, cleanup, activeMatch, selectedPreference, nextMatch, sessionId, navigate]);
 
   useEffect(() => {
-    if (localVideoRef.current && localStream) {
-      localVideoRef.current.srcObject = localStream;
+    const el = localVideoRef.current;
+    if (el && localStream) {
+      el.srcObject = localStream;
+      void el.play().catch(() => undefined);
     }
   }, [localStream]);
 
   useEffect(() => {
-    if (remoteVideoRef.current && remoteStream) {
-      remoteVideoRef.current.srcObject = remoteStream;
+    const el = remoteVideoRef.current;
+    if (el && remoteStream) {
+      el.srcObject = remoteStream;
+      void el.play().catch(() => undefined);
     }
-  }, [remoteStream]);
+  }, [remoteStream, hasRemoteVideo]);
 
   const passLimit = activeMatch?.passTimeLimitSeconds;
   const passEndedRef = useRef(false);
@@ -232,16 +237,31 @@ export default function VideoCallPage() {
               autoPlay
               playsInline
               muted
+              onLoadedMetadata={(e) => void e.currentTarget.play().catch(() => undefined)}
               style={{ filter: activeFilter.css }}
-              className={`w-full h-full object-cover scale-x-[-1] transition-all duration-300 ${cameraOff ? 'opacity-0' : ''}`}
+              className={`w-full h-full object-cover scale-x-[-1] transition-all duration-300 ${cameraOff || !localStream?.getVideoTracks().length ? 'opacity-0' : ''}`}
             />
-            {cameraOff && (
-              <div className="absolute inset-0 flex items-center justify-center text-muted text-sm">
-                Camera is turned off
+            {(cameraOff || !localStream?.getVideoTracks().length) && (
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 text-muted text-sm gap-2">
+                <CameraOff className="w-8 h-8 text-muted/70" />
+                <p>
+                  {cameraOff
+                    ? 'Camera is turned off'
+                    : mediaError || 'Starting your camera...'}
+                </p>
+                {mediaError && (
+                  <button
+                    type="button"
+                    onClick={() => void retry()}
+                    className="mt-1 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-white border border-white/15"
+                  >
+                    Retry Camera
+                  </button>
+                )}
               </div>
             )}
             <span className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur text-xs font-semibold text-white">
-              <span className="w-2 h-2 rounded-full bg-success" /> You
+              <span className={`w-2 h-2 rounded-full ${localStream?.getVideoTracks().length ? 'bg-success' : 'bg-amber-400'}`} /> You
             </span>
             {activeFilter.id !== 'normal' && (
               <span className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full bg-black/55 backdrop-blur border border-cyan/40 text-[11px] font-semibold text-cyan">
@@ -256,21 +276,22 @@ export default function VideoCallPage() {
               ref={remoteVideoRef}
               autoPlay
               playsInline
+              onLoadedMetadata={(e) => void e.currentTarget.play().catch(() => undefined)}
               className="w-full h-full object-cover"
             />
-            {!remoteStream?.getVideoTracks().length && (
+            {!hasRemoteVideo && (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-gradient-to-br from-primary/15 to-[#060818]">
                 <RefreshCw className="w-8 h-8 text-cyan animate-spin mb-3" />
                 <p className="text-sm font-semibold text-white">
                   {status === 'ended' ? 'Stranger disconnected' : 'Connecting video stream...'}
                 </p>
                 <p className="text-xs text-muted mt-1">
-                  Peer-to-peer WebRTC connection with TURN fallback
+                  Peer-to-peer WebRTC connection with STUN/TURN fallback
                 </p>
               </div>
             )}
             <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 backdrop-blur text-xs font-semibold text-white">
-              <span className="w-2 h-2 rounded-full bg-success" /> Stranger
+              <span className={`w-2 h-2 rounded-full ${hasRemoteVideo ? 'bg-success' : 'bg-amber-400 animate-pulse'}`} /> Stranger
             </span>
 
             {/* Floating mobile local preview with live filter */}
@@ -280,10 +301,12 @@ export default function VideoCallPage() {
                   autoPlay
                   playsInline
                   muted
+                  onLoadedMetadata={(e) => void e.currentTarget.play().catch(() => undefined)}
                   style={{ filter: activeFilter.css }}
                   ref={(el) => {
                     if (el && localStream && el.srcObject !== localStream) {
                       el.srcObject = localStream;
+                      void el.play().catch(() => undefined);
                     }
                   }}
                   className={`w-full h-full object-cover scale-x-[-1] transition-all ${cameraOff ? 'opacity-0' : ''}`}

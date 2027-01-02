@@ -33,8 +33,22 @@ const sessionOnlySchema = z.object({
 
 const signalSchema = z.object({
   sessionId: z.string().min(4).max(100),
-  sdp: z.record(z.unknown()).optional(),
-  candidate: z.record(z.unknown()).optional(),
+  sdp: z
+    .object({
+      type: z.enum(['offer', 'answer', 'pranswer', 'rollback']),
+      sdp: z.string().optional(),
+    })
+    .passthrough()
+    .optional(),
+  candidate: z
+    .object({
+      candidate: z.string().optional(),
+      sdpMid: z.string().nullable().optional(),
+      sdpMLineIndex: z.number().nullable().optional(),
+      usernameFragment: z.string().nullable().optional(),
+    })
+    .passthrough()
+    .optional(),
 });
 
 const reportEventSchema = z.object({
@@ -439,6 +453,16 @@ export function registerSocketHandlers(io: Server, socket: Socket): void {
     const ctx = getPartner(parsed.data.sessionId, user.id);
     if (!ctx) return;
     emitToUser(ctx.partner.userId, 'video:reject', { sessionId: parsed.data.sessionId });
+  });
+
+  socket.on('webrtc:ready', (rawPayload: unknown) => {
+    const parsed = sessionOnlySchema.safeParse(rawPayload);
+    if (!parsed.success) return;
+    const ctx = getPartner(parsed.data.sessionId, user.id);
+    if (!ctx) return;
+    emitToUser(ctx.partner.userId, 'webrtc:ready', {
+      sessionId: parsed.data.sessionId,
+    });
   });
 
   socket.on('webrtc:offer', (rawPayload: unknown) => {
